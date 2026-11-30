@@ -98,10 +98,10 @@ class TestStaticsSheet(unittest.TestCase):
         card = next(c for s in self.sheet.sections for c in s.cards if c.title_text == "Cross Product")
         self.assertEqual(card.body_html.count("\\["), 2)
 
-    def test_table_and_list_sections_become_one_card(self):
+    def test_list_section_becomes_one_card(self):
         titles = card_titles(self.sheet)
-        self.assertIn("SI-Units", titles)
         self.assertIn("FBD or Free Body Diagrams", titles)
+        self.assertNotIn("SI-Units", titles)          # moved to Physical Constants
 
     def test_no_unknown_commands(self):
         self.assertEqual(self.unknown, set())
@@ -123,6 +123,16 @@ class TestChapters(unittest.TestCase):
     def test_course_sheets_are_the_first_chapter(self):
         self.assertEqual(self.sheets["math"].chapters[0].name, "Calculus")
         self.assertEqual(self.sheets["physics"].chapters[0].name, "Statics")
+        self.assertEqual(self.sheets["physics"].chapters[1].name, "Mechanics of Materials")
+
+    def test_si_units_only_in_physical_constants(self):
+        physics = self.sheets["physics"]
+        chapter = {c.id: c.name for c in physics.chapters}
+        si = [chapter[s.chapter] for s in physics.sections for c in s.cards if c.title_text == "SI-Units"]
+        self.assertEqual(si, ["Physical Constants"])
+        recap = [s.title_text for s in physics.sections if "recap" in s.title_text.lower()]
+        self.assertEqual(recap, [])                   # the statics recap left Mechanics of Materials
+        self.assertIn("Physical Constants", chapter.values())   # name kept with two sections
 
     def test_one_section_chapters_keep_their_full_title(self):
         names = [c.name for c in self.sheets["math"].chapters]
