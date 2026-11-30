@@ -223,9 +223,15 @@ def chapter_name(path: Path, sections: list[Section]) -> str:
     A file with one section is named after that section, e.g.
     "Algebra & Complex Numbers". A file with several sections is named after
     the file, without a number in front: "00_calculus.tex" -> "Calculus".
+    A letter after the number only sets the order (files are sorted by name):
+    "00b_mechanics_of_materials.tex" comes right after "00_statics.tex" and is
+    called "Mechanics of Materials" (small words such as "of" stay lowercase).
     (A file called main.tex is named after its folder instead.)"""
     if len(sections) == 1:   # the display title, with HTML tags removed
         return html.unescape(re.sub(r"<[^>]+>", "", sections[0].title_html)).strip()
     stem = path.parent.name if path.stem.lower() == "main" else path.stem
-    stem = re.sub(r"^\d+[_\-\s]*", "", stem)
-    return stem.replace("_", " ").replace("-", " ").strip().title() or path.stem
+    stem = re.sub(r"^\d+[a-z]?[_\-\s]*", "", stem)
+    words = stem.replace("_", " ").replace("-", " ").split()
+    small = {"a", "an", "and", "at", "for", "in", "of", "on", "or", "the", "to"}
+    words = [w if (i and w.lower() in small) else w.capitalize() for i, w in enumerate(words)]
+    return " ".join(words) or path.stem

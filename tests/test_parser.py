@@ -14,11 +14,28 @@ sys.path.insert(0, str(ROOT / "src"))
 # V2 has no formulas of its own: it reads the original app's latex/ (read-only).
 LATEX = ROOT.parent / "formula-app" / "latex"
 
-from tex_parser import parse_sheet, split_by_named_formulas  # noqa: E402
+from tex_parser import chapter_name, parse_sheet, split_by_named_formulas  # noqa: E402
 
 
 def card_titles(sheet):
     return [card.title_text for section in sheet.sections for card in section.cards]
+
+
+class TestChapterNames(unittest.TestCase):
+    """Works without your .tex files, so it also runs on GitHub."""
+    two = [object(), object()]   # a chapter with several sections is named after its file
+
+    def test_number_and_order_letter_are_left_out(self):
+        self.assertEqual(chapter_name(Path("00_calculus.tex"), self.two), "Calculus")
+        self.assertEqual(chapter_name(Path("00b_mechanics_of_materials.tex"), self.two),
+                         "Mechanics of Materials")
+
+    def test_order_letter_sorts_after_the_plain_number(self):
+        names = sorted(["01_constants.tex", "00b_mechanics_of_materials.tex", "00_statics.tex"])
+        self.assertEqual(names, ["00_statics.tex", "00b_mechanics_of_materials.tex", "01_constants.tex"])
+
+    def test_first_word_is_always_capitalised(self):
+        self.assertEqual(chapter_name(Path("02_the_end_of_it.tex"), self.two), "The End of It")
 
 
 class TestNamedFormulaStyle(unittest.TestCase):
