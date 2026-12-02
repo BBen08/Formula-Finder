@@ -58,6 +58,16 @@ class TestText(unittest.TestCase):
         out = latex_to_html("\\begin{itemize}\n\\item one\n\\item two\n\\end{itemize}")
         self.assertIn("<ul><li>one</li><li>two</li></ul>", out)
 
+    def test_multicolumn_corner_makes_a_header_row(self):
+        src = ("\\begin{tabular}{|l|c|}\n\\cline{2-2}\n\\multicolumn{1}{c|}{} & $E$ [GPa] \\\\\n\\hline\n"
+               "Steel A-36 & 200 \\\\\n\\hline\n\\end{tabular}")
+        unknown = set()
+        out = latex_to_html(src, unknown=unknown)
+        self.assertIn(r"<th></th><th>\(E\) [GPa]</th>", out)
+        self.assertIn("<td>Steel A-36</td><td>200</td>", out)
+        self.assertNotIn("c|", out)
+        self.assertEqual(unknown, set())
+
     def test_tabular_with_math_and_header(self):
         src = "\\begin{tabular}{ll}\n a & b\\\\\\midrule\n $x$ & $y$\\\\\n\\end{tabular}"
         out = latex_to_html(src)

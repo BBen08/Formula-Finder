@@ -187,6 +187,8 @@ def _split_table_rows(body: str):
     for row in rows:
         row = re.sub(r"\\(hline|toprule|midrule|bottomrule)\b", "", row)
         row = re.sub(r"\\cline\{[^}]*\}", "", row)
+        # \multicolumn{1}{c|}{text} -> text (the column layout is not needed on screen)
+        row = re.sub(r"\\multicolumn\{\d+\}\{[^{}]*\}\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", row)
         if row.strip():
             clean.append([cell.strip() for cell in row.split("&")])
     return clean
@@ -198,7 +200,7 @@ def _table_to_html(body: str) -> str:
         return ""
     has_header = bool(re.search(r"\\(midrule|toprule)\b", body)) or all(
         c.startswith("\\textit") for c in rows[0] if c
-    )
+    ) or (len(rows) > 1 and rows[0][0] == "" and all(rows[0][1:]))   # empty corner = column names
     parts = ['<div class="table-wrap"><table>']
     for r, row in enumerate(rows):
         tag = "th" if (has_header and r == 0) else "td"
