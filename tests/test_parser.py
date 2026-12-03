@@ -55,7 +55,7 @@ class TestCalculusSheet(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.unknown = set()
-        cls.sheet = parse_sheet("calculus", "Calculus", [LATEX / "math/00_calculus.tex"],
+        cls.sheet = parse_sheet("calculus", "Calculus", [LATEX / "math/00_calculus_1.tex"],
                                 "#000000", cls.unknown)
 
     def test_sections_and_colours(self):
@@ -121,7 +121,7 @@ class TestChapters(unittest.TestCase):
             cls.sheets[folder].unknown = unknown
 
     def test_course_sheets_are_the_first_chapter(self):
-        self.assertEqual(self.sheets["math"].chapters[0].name, "Calculus")
+        self.assertEqual(self.sheets["math"].chapters[0].name, "Calculus 1")
         self.assertEqual(self.sheets["physics"].chapters[0].name, "Statics")
         self.assertEqual(self.sheets["physics"].chapters[1].name, "Mechanics of Materials")
 
